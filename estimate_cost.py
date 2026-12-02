@@ -17,9 +17,9 @@ import sys
 import config
 
 BATCH_RATES = {          # (input, output) per MTok, batch pricing
-    "haiku":  (0.50, 2.50),
+    "haiku":  (0.05, 0.25),
     "sonnet": (1.00, 5.00),
-    "opus":   (2.50, 12.50),
+    "opus":   (2.00, 10.00),
 }
 
 CHARS_PER_TOKEN = 3.6

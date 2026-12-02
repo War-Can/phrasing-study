@@ -5,9 +5,9 @@ import os
 # Model IDs are recorded in every output file. Results are version-bound —
 # do not quote these numbers against a different model generation.
 MODELS = {
-    "haiku": "claude-haiku-4-5-20251001",
-    "sonnet": "claude-sonnet-5",
-    "opus": "claude-opus-5",
+    "haiku": "claude-haiku-5-5",
+    "sonnet": "claude-sonnet-5-5",
+    "opus": "claude-opus-5-5",
 }
 
 # Replicates per (domain, form, pressure) cell, per model.
