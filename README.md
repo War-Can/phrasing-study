@@ -35,6 +35,13 @@ This constrains the study to instructions a Python function can verify:
 word counts, a required first line, a banned term, sentence-count branching.
 Interpretive instructions ("appropriately formal") need a different design.
 
+## Scope Statement
+
+This measures final-answer compliance under adaptive thinking at a fixed
+effort level (`config.EFFORT`), identical across models. The 5.5 models think
+by default, and thinking cannot be turned off on Opus 5.5, so a no-thinking
+condition is not part of this design.
+
 ## Running it
 
 ```bash

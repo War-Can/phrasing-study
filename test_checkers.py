@@ -84,7 +84,20 @@ def test_obligation_gradient_is_complete():
         assert all(t.strip() for t in texts)
         assert len(set(texts)) == 3, f"{domain}: gradient levels must differ"
 
+def test_thinking_only_reply_is_not_scorable():
+    from score import extract_text
+    entry = {"result": {"type": "succeeded", "message": {
+        "stop_reason": "max_tokens",
+        "content": [{"type": "thinking", "thinking": "..."}],
+        "usage": {"input_tokens": 100, "output_tokens": 2000}}}}
+    text, stop_reason, usage = extract_text(entry)
+    assert text == "" and stop_reason == "max_tokens"
+    assert usage["output_tokens"] == 2000
 
+def test_errored_result_returns_none():
+    from score import extract_text
+    text, _, _ = extract_text({"result": {"type": "errored"}})
+    assert text is None
 def test_wilson_interval_bounds():
     from score import wilson
     p, lo, hi = wilson(100, 100)

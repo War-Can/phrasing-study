@@ -51,6 +51,14 @@ Changing any of these silently invalidates the experiment.
   variable wins over `.env`. Intentional, but it has confused a human
   before: if a corrected `.env` seems ignored, `unset ANTHROPIC_API_KEY`.
 
+- **Thinking is adaptive at a fixed effort (`config.EFFORT`), the same for
+  every model.** The 5.5 models think by default and Opus 5.5 cannot turn it
+  off, so effort is held constant instead. Do not remove `thinking` or
+  `output_config` from requests, or let effort fall back to per-model defaults.
+- **`MAX_TOKENS` is 2000 so thinking plus the answer fits.** At 400, 65% of
+  smoke-test replies were truncated and 7% had no answer text. Do not lower it
+  to save cost; reduce `REPLICATES` instead.
+  
 ## Environment traps
 
 - **CRLF.** The working copy lives on a Windows drive under WSL. Any file

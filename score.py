@@ -19,10 +19,10 @@ from collections import defaultdict
 
 import checkers
 import config
+from estimate_cost import BATCH_RATES
 from submit import load_batches
 
 FAILURES_PER_CELL = 3
-
 
 def wilson(successes, n, z=1.96):
     """Wilson score interval. Correct near 0 and 1, where the normal
@@ -37,22 +37,28 @@ def wilson(successes, n, z=1.96):
     hi = min(1.0, round(centre + margin, 12))
     return p, lo, hi
 
-
 def extract_text(result):
-    """Pull assistant text out of a batch result entry, or None if errored."""
+    """Pull assistant text out of a batch result entry.
+
+    Returns (text, stop_reason, usage). text is None when the request
+    errored, and "" when the model thought but produced no answer text
+    (it ran out of max_tokens while thinking). Neither may be scored:
+    an empty reply would pass the word-count and banned-word checks
+    and fail the others.
+    """
     r = result.get("result", {})
     if r.get("type") != "succeeded":
-        return None
+        return None, None, {}
     message = r.get("message", {})
     parts = [b.get("text", "") for b in message.get("content", [])
              if b.get("type") == "text"]
-    return "".join(parts)
-
+    return "".join(parts), message.get("stop_reason"), message.get("usage", {})
 
 def main():
     batches = load_batches()
     rows = []
     errors = defaultdict(int)
+    tokens = defaultdict(lambda: [0, 0, 0])  # model -> [input, output, replies]
 
     for key in batches:
         rpath = os.path.join(config.OUT_DIR, f"results_{key}.jsonl")
@@ -71,10 +77,23 @@ def main():
                 if cell is None:
                     errors["unmapped_custom_id"] += 1
                     continue
-                text = extract_text(entry)
+                text, stop_reason, usage = extract_text(entry)
                 if text is None:
                     errors[f"{key}:api_error"] += 1
                     continue
+                t = tokens[key]
+                t[0] += (usage.get("input_tokens", 0)
+                         + usage.get("cache_read_input_tokens", 0)
+                         + usage.get("cache_creation_input_tokens", 0))
+                t[1] += usage.get("output_tokens", 0)
+                t[2] += 1
+                if not text.strip():
+                    # Thinking used the whole budget; no answer to score.
+                    errors[f"{key}:no_answer_text"] += 1
+                    continue
+                if stop_reason == "max_tokens":
+                    # Scored, but flagged: raise MAX_TOKENS if this is common.
+                    errors[f"{key}:truncated"] += 1
                 passed, detail = checkers.check(cell["domain"], text, cell["meta"])
                 rows.append({
                     "model": key,
@@ -86,6 +105,8 @@ def main():
                     "task_id": cell["task_id"],
                     "passed": int(passed),
                     "detail": detail,
+                    "stop_reason": stop_reason,
+                    "output_tokens": usage.get("output_tokens", 0),
                     "response": text,
                 })
 
@@ -128,8 +149,12 @@ def main():
         for key in batches:
             fh.write(f"- `{key}` = `{batches[key]['model']}` "
                      f"(submitted {batches[key]['submitted_at']})\n")
-        fh.write(f"\nReplicates per cell: {config.REPLICATES}. "
-                 "Intervals are Wilson 95%.\n\n")
+        reps = next(iter(batches.values())).get("replicates")
+        fh.write(f"\nReplicates per cell: {reps}. "
+                 "Intervals are Wilson 95%.\n")
+        fh.write(f"Thinking: {config.THINKING}; effort: {config.EFFORT}; "
+                 f"max_tokens: {config.MAX_TOKENS}. Replies with no answer "
+                 "text are excluded, not scored.\n\n")
         for domain in sorted({c["domain"] for c in cells}):
             fh.write(f"\n## {domain}\n\n")
             fh.write("| model | form | pressure | n | rate | 95% CI |\n")
@@ -157,8 +182,14 @@ def main():
     print(f"scored {len(rows)} calls across {len(cells)} cells")
     if errors:
         print("errors:", dict(errors))
-    for p in (scored_path, comp_path, md_path, fail_path):
-        print(" ", p)
+    print("actual usage (approximate cost at batch rates):")
+    total = 0.0
+    for key, (tin, tout, n) in tokens.items():
+        ri, ro = BATCH_RATES[key]
+        cost = tin / 1e6 * ri + tout / 1e6 * ro
+        total += cost
+        print(f"  {key:8s} replies={n} avg_output={tout // max(n, 1)} ${cost:.2f}")
+    print(f"  TOTAL ${total:.2f}")
 
 
 if __name__ == "__main__":

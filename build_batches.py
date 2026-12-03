@@ -26,6 +26,8 @@ def request_for(domain, form, pressure, rep):
             "model": None,  # filled in per model at write time
             "max_tokens": config.MAX_TOKENS,
             "temperature": config.TEMPERATURE,
+            "thinking": config.THINKING,
+            "output_config": {"effort": config.EFFORT},
             "system": [
                 {
                     "type": "text",
