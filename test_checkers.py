@@ -106,3 +106,23 @@ def test_wilson_interval_bounds():
     assert p == 0.0 and lo == 0.0 and hi > 0.0
     p, lo, hi = wilson(50, 100)
     assert lo < 0.5 < hi
+
+
+def test_thinking_presence_is_recorded_even_when_text_is_omitted():
+    from score import had_thinking
+    with_block = {"result": {"type": "succeeded", "message": {"content": [
+        {"type": "thinking", "thinking": "", "signature": "x"},
+        {"type": "text", "text": "Regina."}]}}}
+    without = {"result": {"type": "succeeded", "message": {"content": [
+        {"type": "text", "text": "Regina."}]}}}
+    assert had_thinking(with_block) and not had_thinking(without)
+
+
+def test_replicates_recorded_from_request_count_not_config():
+    import pytest
+    from submit import replicates_from
+    n_cells = len(list(conditions.cells()))
+    assert replicates_from(n_cells * 2) == 2
+    assert replicates_from(n_cells * 100) == 100
+    with pytest.raises(ValueError):
+        replicates_from(n_cells * 2 + 1)

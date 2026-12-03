@@ -7,8 +7,12 @@ are deliberate.
 ## STOP — this repo spends real money
 
 `submit.py` sends ~19,200 requests to the Anthropic Messages Batches API.
-At current batch rates that is **roughly $40 USD**, billed to a personal
-Console account. It is not covered by any subscription or promotional credit.
+The December 2026 full run cost **US$65.28**, billed to a personal Console
+account. It is not covered by any subscription or promotional credit.
+
+**The full study has already run.** Its raw results are in `runs/` on the
+human's machine (gitignored) and its scored outputs are committed under
+`results/2026-12-02/`. Do not run `submit.py` again for this design.
 
 **Do not run `submit.py` or `poll.py` unless the human asks for it in that
 session, in those words.** "Run the tests", "get it working", "check it
@@ -58,7 +62,7 @@ Changing any of these silently invalidates the experiment.
 - **`MAX_TOKENS` is 2000 so thinking plus the answer fits.** At 400, 65% of
   smoke-test replies were truncated and 7% had no answer text. Do not lower it
   to save cost; reduce `REPLICATES` instead.
-  
+
 ## Environment traps
 
 - **CRLF.** The working copy lives on a Windows drive under WSL. Any file
@@ -86,7 +90,9 @@ Changing any of these silently invalidates the experiment.
 | `score.py` | Scores, aggregates, writes Wilson intervals |
 | `env_util.py` | CRLF-tolerant credential loading |
 | `test_checkers.py` | Unit tests — run these freely |
-| `RESUME.md` | Human's personal state notes, not agent instructions |
+| `LAB-NOTES.md` | Human's personal state notes, not agent instructions |
+| `analysis/` | Post-hoc analysis and figure, read from `scored.csv` (free) |
+| `results/` | Committed outputs of each completed run |
 
 ## Adding a factor
 

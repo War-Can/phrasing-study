@@ -54,6 +54,15 @@ def extract_text(result):
              if b.get("type") == "text"]
     return "".join(parts), message.get("stop_reason"), message.get("usage", {})
 
+
+def had_thinking(result):
+    """True if the reply contains a thinking block. The 5.5 models may return
+    the block with its text omitted, so presence is what is recorded, not
+    content. Observational only: whether a model thinks is not assigned."""
+    message = result.get("result", {}).get("message", {})
+    return any(b.get("type") in ("thinking", "redacted_thinking")
+               for b in message.get("content", []))
+
 def main():
     batches = load_batches()
     rows = []
@@ -107,6 +116,7 @@ def main():
                     "detail": detail,
                     "stop_reason": stop_reason,
                     "output_tokens": usage.get("output_tokens", 0),
+                    "thinking": int(had_thinking(entry)),
                     "response": text,
                 })
 

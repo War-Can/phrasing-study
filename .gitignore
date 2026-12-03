@@ -16,3 +16,6 @@ __pycache__/
 # Stale pre-gradient copies, kept locally for reference only
 Archive/
 files.zip
+
+# Personal working notes, not part of the study
+Claude outputs/

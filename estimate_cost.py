@@ -23,7 +23,7 @@ BATCH_RATES = {          # (input, output) per MTok, batch pricing
 }
 
 CHARS_PER_TOKEN = 3.6
-ASSUMED_OUTPUT_TOKENS = 300   # max_tokens is 400; most replies fall short
+ASSUMED_OUTPUT_TOKENS = 600   # Dec 2026 run averaged 473 (haiku), 561 (sonnet), 697 (opus), thinking included
 
 
 def est_tokens(text):

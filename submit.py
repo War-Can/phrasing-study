@@ -17,6 +17,7 @@ from datetime import datetime, timezone
 
 import anthropic
 
+import conditions
 import config
 import env_util
 
@@ -28,6 +29,20 @@ def load_batches():
         with open(BATCHES_PATH) as fh:
             return json.load(fh)
     return {}
+
+
+def replicates_from(n_requests):
+    """Replicate count implied by the request file itself.
+
+    Read from what is actually being sent, not from config.REPLICATES:
+    a smoke test built with PS_REPLICATES=2 and submitted from a shell
+    without it would otherwise be recorded as 100.
+    """
+    n_cells = len(list(conditions.cells()))
+    if n_requests % n_cells:
+        raise ValueError(f"{n_requests} requests is not a whole number of "
+                         f"replicates across {n_cells} cells")
+    return n_requests // n_cells
 
 
 def save_batches(data):
@@ -63,7 +78,7 @@ def main():
             "model": config.MODELS[key],
             "n_requests": len(requests),
             "submitted_at": datetime.now(timezone.utc).isoformat(),
-            "replicates": config.REPLICATES,
+            "replicates": replicates_from(len(requests)),
         }
         save_batches(batches)
         print(f"{key:8s} submitted {len(requests):6d} requests -> {batch.id}")
