@@ -1,0 +1,21 @@
+# Secrets — never commit
+.env
+
+# Virtualenvs
+.venv/
+.venv-wsl/
+
+# Study output (regenerated; may be large)
+runs/
+
+# Python caches
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# Stale pre-gradient copies, kept locally for reference only
+Archive/
+files.zip
+
+# Personal working notes, not part of the study
+Claude outputs/
